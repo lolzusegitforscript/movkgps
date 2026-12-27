@@ -12,8 +12,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.9"
-      - run: unzip MockGPS.zip
-      - run: gradle -p MockGPS assembleDebug
+      - run: unzip -o MockGPS.zip
+      - name: Build
+        shell: bash
+        run: gradle -p MockGPS assembleDebug --console=plain 2>&1 | tee build.log
+      - name: Show errors
+        if: failure()
+        shell: bash
+        run: |
+          echo '### Build errors' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E '^e: |error:|What went wrong' -A2 build.log | head -40 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v6
         with:
           name: MockGPS-apk
