@@ -20,10 +20,8 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          echo '### Build errors' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -E '^e: |error:|What went wrong' -A2 build.log | head -40 >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E '^e: ' build.log | head -10 | sed 's/^e: file:\/\/\/home\/runner\/work\/[^/]*\/[^/]*\///' | while IFS= read -r line; do echo "::error::$line"; done
+          grep -E 'error:|What went wrong' -A3 build.log | head -12 | while IFS= read -r line; do echo "::error::$line"; done
       - uses: actions/upload-artifact@v6
         with:
           name: MockGPS-apk
